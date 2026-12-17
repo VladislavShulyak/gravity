@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Gravity · Type Smash</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#191716">
+<style>
+@font-face{font-family:Black;src:url(data:font/woff2;base64,FONT_BLACK) format('woff2');font-display:block}
+@font-face{font-family:Heavy;src:url(data:font/woff2;base64,FONT_HEAVY) format('woff2');font-display:block}
+*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{overflow:hidden;position:fixed;inset:0;margin:0;background:#eadbca;color:#171515;font-family:Black,Arial,sans-serif}
+canvas,main,#hud{display:block;position:absolute;inset:0;width:100%;height:100%}
+main{overflow:hidden;--u:1vw;--text:#171515;--orange:#ff4812}
+#hud{pointer-events:none;color:var(--text);transition:color .045s;--pad:max(1.7vw,env(safe-area-inset-left));--top:max(1.42vw,env(safe-area-inset-top))}
+button{display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;color:inherit;font:inherit;border:0;padding:0;pointer-events:auto}
+button:focus-visible{outline:2px solid #ff4714;outline-offset:3px}
+#gravity{position:absolute;left:var(--pad);top:var(--top);gap:.95vw;height:calc(var(--u)*3.75)}
+#level,#points{font:400 calc(4.05 * var(--u))/.95 Black;letter-spacing:-.043em;font-variant-numeric:tabular-nums}
+.micro{font:800 calc(1.11 * var(--u))/1 Arial,sans-serif;letter-spacing:.18em}
+#strength{display:flex;flex-direction:column;align-items:flex-start;gap:calc(.31 * var(--u))}
+#blocks,#steps{display:flex;gap:calc(.31 * var(--u))}
+#blocks i{background:currentColor;width:calc(var(--u)*1.33);height:calc(var(--u)*1.33)}
+#blocks i.off{background:none;box-shadow:inset 0 0 0 .11vw currentColor;opacity:.5}
+#meter{display:flex;align-items:center;gap:calc(.95 * var(--u));position:absolute;left:var(--pad);top:calc(var(--top) + var(--u) * 7.6)}
+#steps{gap:calc(var(--u)*.275)}
+#steps i{width:calc(.748 * var(--u));height:calc(.748 * var(--u));border:max(.08vw,1px) solid currentColor;opacity:.74}
+#steps i.on{background:#ff4d11;border-color:#bf350c;opacity:1}
+#score{position:absolute;right:max(1.85vw,env(safe-area-inset-right));top:var(--top);display:flex;align-items:baseline;gap:calc(1.75 * var(--u))}
+#combo{font-size:calc(2.12 * var(--u));letter-spacing:-.04em}
+#points{transform-origin:right center}
+#queue{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--top) + var(--u) * 2.05);text-align:center;line-height:1;font-family:Heavy;letter-spacing:.012em}
+#queue:after{content:'';position:absolute;background:linear-gradient(to right,transparent,currentColor,transparent);height:1px;width:calc(26 * var(--u));opacity:.38;top:106%;left:50%;transform:translateX(-50%)}
+#later{font-size:calc(2.24 * var(--u));height:1em}
+#next{font-size:calc(3.21 * var(--u));letter-spacing:.015em}
+#actions{position:absolute;top:calc(var(--top) + var(--u)*3.47);right:max(1.04vw,env(safe-area-inset-right));display:flex;gap:.03vw}
+#actions button{height:max(30px,calc(3.52 * var(--u)));width:max(30px,calc(3.52 * var(--u)));transition:color .15s}
+#actions button:hover,#gravity:hover{color:#fa450e}
+svg{width:max(16px,calc(2.15 * var(--u)));height:max(16px,calc(2.15 * var(--u)));fill:currentColor}
+#sound svg{height:max(18px,calc(2.67 * var(--u)));width:max(18px,calc(2.67 * var(--u)))}
+#last{position:absolute;left:50%;transform:translate(-50%,-50%);background:#161414ef;border-radius:calc(.85 * var(--u));color:#fffaf6;min-width:calc(4.5 * var(--u));height:calc(4.5 * var(--u));font:600 calc(2.83 * var(--u))/1 Arial,sans-serif;display:grid;place-items:center}
+[hidden]{display:none!important}
+#panel,#error{position:absolute;inset:0;background:#141110d9;color:#fff4e8;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:min(2.7vh,4.2vw);font-family:Arial,sans-serif}
+#panel h1{font:1000 min(13.5vh,16.5vw)/1 Arial;letter-spacing:-.064em;margin:.1em 0 .17em}
+.label{font:400 1em/1.1 Black;letter-spacing:.17em;color:#ff5a20}
+#stats{font-weight:bold;text-align:center;line-height:1.75}
+#panel p{font-size:.87em;text-align:center;line-height:1.5;margin:1.1em 1em 1.4em;color:#d9d1c9}
+.controls{display:flex;gap:.72em}
+.controls button{font-weight:700;color:#fff7ee;background:#393431;border:1px solid #fff3;border-radius:.34em;padding:.95em 1.38em}
+.controls button:first-child{background:#ff5018;color:#16140f;border-color:#ff6e38}
+.controls button:hover{filter:brightness(1.22)}
+#help{color:#e9dfd9;font-size:.81em;margin-top:1.5em}
+#toast{position:absolute;top:20%;transform:translateX(-50%);left:50%;font:700 max(11px,1.15vw) Arial;letter-spacing:.09em;background:#211e1cec;padding:.6em 1em;border-radius:.3em;color:white;opacity:0;transition:opacity .15s}
+@media (min-aspect-ratio: 2/1){
+ #hud{--u:1.75vh;--top:max(2.4vh,env(safe-area-inset-top))}
+ #actions{right:max(1.3vw,env(safe-area-inset-right))}
+}
+@media (max-aspect-ratio: 6/5){
+ #hud{--pad:max(3.1vw,env(safe-area-inset-left));--top:max(4vw,env(safe-area-inset-top));--u:1.4vw}
+ #score{right:3.1vw}#actions{right:2vw;top:calc(var(--top) + 6vw)} #meter{top:calc(var(--top) + 10vw)}
+ #queue{--u:2.1vw;top:calc(var(--top) + 16vw)}
+}
+@media (max-aspect-ratio: 3/4){
+ #hud{--u:1.82vw}
+ #meter{top:calc(var(--top) + 12vw)}#actions{top:calc(var(--top) + 9vw)}
+ #actions button{width:9vw;height:9vw}#actions svg{width:5vw;height:5vw}
+ #queue{--u:2.8vw;top:max(20vh,calc(var(--top) + 19vw))}
+ #last{font-size:5.5vw;width:10vw;height:10vw}
+}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Gravity. Печатайте крупное слово по буквам. Пробел открывает паузу.">
+<canvas id="back"></canvas><canvas id="world"></canvas><canvas id="front"></canvas>
+<div id="hud">
+ <button id="gravity" title="Изменить силу тяжести" aria-label="Сила тяжести">
+ <span id="level">01</span><span id="strength"><span class="micro">GRAVITY</span><span id="blocks"><i></i><i></i><i></i></span></span></button>
+ <div id="meter"><span class="micro">LEVEL</span><div id="steps"></div></div>
+ <div id="score"><span id="combo">x0</span><span id="points">00000</span></div>
+ <div id="queue"><div id="later">COAT</div><div id="next">LEG</div></div>
+ <div id="actions">
+  <button id="screen" title="Во весь экран" aria-label="Полноэкранный режим"><svg viewBox="0 0 24 24"><path d="M3 3h7v3H6v4H3zm11 0h7v7h-3V6h-4zM3 14h3v4h4v3H3zm15 0h3v7h-7v-3h4z"/></svg></button>
+  <button id="pause" aria-label="Пауза" title="Пауза (пробел)"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+  <button id="sound" aria-label="Звук" title="Выключить звук"><svg viewBox="0 0 24 24"><path d="M1 9h5l6-5v16l-6-5H1z"/><g stroke="currentColor" fill="none" stroke-width="2.55" stroke-linecap="round"><path id="waves" d="M15.5 8.6q3.4 3.4 0 6.8M18.8 5q7 7 0 14"/><path id="muted" d="M16 9l6 6m-6 0 6-6" style="display:none"/></g></svg></button>
+ </div>
+ <div id="last" hidden></div>
+ <div id="toast"></div>
+</div>
+<section id="panel" role="dialog" aria-modal="true" aria-label="Пауза" hidden>
+ <div class="label">GRAVITY</div><h1>ПАУЗА</h1>
+ <div id="stats"></div>
+ <p>Печатай большое слово слева направо.<br>За каждую букву в готовом слове получишь ещё 25 очков.</p>
+ <div class="controls"><button id="resume">Продолжить</button><button id="reset">Сначала</button></div>
+ <button id="help">Сила тяжести · 3 / 3</button>
+</section>
+<div id="error" hidden>Для игры нужен браузер с поддержкой WebGL 2.</div>
+</main>
+<script>MAIN_SCRIPT</script>
+<!-- LICENSES -->
+</body></html>
