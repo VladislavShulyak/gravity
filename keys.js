@@ -30,6 +30,7 @@ const kf=`
 varying vec3 N,P,U;varying vec2 tex;
 uniform sampler2D atlas;
 uniform vec2 cell;
+uniform vec3 tint;
 uniform float time,night,hint,fire,hover,wide,miss,steel;
 uniform vec3 focus;
 uniform float aspect;
@@ -55,10 +56,10 @@ void main(){
    col+=vec3(.045,.037,.033)*exp(-length((P-vec3(-2.,0.,-.7))*.55));
  }
  col*=1.-night*.37;
- col+=vec3(.6,.094,.035)*glow*.32;
+ col+=tint*glow*.19;
  float rad=length(U.xz);
- col+=vec3(1.,.244,.154)*lit*(.24+.32*exp(-rad*4.5));
- col+=vec3(1.,.16,.018)*fire*(.55+.33*exp(-rad*2.7));
+ col+=(tint*.95+.06)*lit*(.24+.32*exp(-rad*4.5));
+ col+=tint*fire*(.55+.33*exp(-rad*2.7));
  col+=vec3(.22,.193,.162)*hover+vec3(.8,.026,.008)*miss;
  if(steel<.5){
    vec2 tc=clamp((tex-.5)*vec2(1.,aspect)+.5,vec2(.02),vec2(.98));
@@ -102,7 +103,7 @@ function keyGeo(w,d,deck=false){
 }
 function make(g,ch,x,z,steel=false){
  const index=glyphs.indexOf(ch)
- const u={aspect,atlas:{value:atlas},cell:{value:new T.Vector2(index%8,3-Math.floor(index/8))},time:env.time,night:env.night,focus,
+ const u={tint:env.tint,aspect,atlas:{value:atlas},cell:{value:new T.Vector2(index%8,3-Math.floor(index/8))},time:env.time,night:env.night,focus,
   hint:{value:0},fire:{value:0},miss:{value:0},hover:{value:0},wide:{value:ch===' '?1:0},steel:{value:steel?1:0}}
  const mesh=new T.Mesh(g,new T.ShaderMaterial({vertexShader:kv,fragmentShader:kf,uniforms:u,side:T.DoubleSide}))
  scene.add(mesh);mesh.position.set(x,0,z)

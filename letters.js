@@ -14,6 +14,7 @@ void main(){
 const fragment=`
 varying vec3 N,P,U;
 varying float cut;
+uniform vec3 tint;
 uniform float time,night,hot,flash,ember;
 uniform vec3 hit;
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
@@ -33,7 +34,7 @@ void main(){
  float grain=(hash(gl_FragCoord.xy)-.5)*.014;
  float val=.064+.073*f+.027*fill+.036*diffuse+.042*front+.157*spot*(.18+.82*f);
  val*=.77+.23*ao;
- vec3 color=vec3(1.,.959,.975)*val;
+ vec3 color=(vec3(.80,.802,.832)+tint*.30)*val;
  color*=1.-.55*night;
  color+=vec3(.017,.010,.006)*night;
  vec3 H=normalize(L+view);
@@ -44,20 +45,20 @@ void main(){
  color+=vec3(.94,.965,1.)*(spec*.35+strip*.33+rim*.36+cold*.16+edge*(.037+diffuse*.06))*(1.-night*.38);
  color+=vec3(.064,.041,.02)*max(0.,-n.y)*(1.-night);
  float b=length(vec3((P.x-hit.x),P.y-hit.y,P.z-hit.z));
- color+=vec3(1.,.24,.043)*hot*(.8*pow(max(0.,dot(n,normalize(hit-P+vec3(0.,.04,.04)))),2.)+.07)/(1.+b*b*5.);
+ color+=tint*hot*(.8*pow(max(0.,dot(n,normalize(hit-P+vec3(0.,.04,.04)))),2.)+.07)/(1.+b*b*5.);
  if(cut>.3){
    float glow=pow(clamp(abs(U.z)*4.98,0.,1.),9.);
    float vein=.45+.32*sin(U.y*16.+U.x*19.+sin(U.z*13.+U.y*7.)*1.4);
    float grain2=hash(floor(U.xy*130.));
    float m=glow*.55+.08+vein*(.27+.11*grain2);
-   color=color*.26+vec3(.04,.011,.008)+vec3(1.,.095+.08*glow,.008)*m*(.16+.99*ember*ember);
+   color=color*.26+vec3(.04,.011,.008)+tint*m*(.16+.99*ember*ember);
  }
- color+=vec3(1.,.19,.01)*ember*.052;
+ color+=tint*ember*.052;
  color+=vec3(grain);
  color=mix(color,vec3(1.,.975,.89),flash);
  gl_FragColor=vec4(color,1.);
 }`
-export const env={time:{value:0},night:{value:0},hot:{value:0},hit:{value:new T.Vector3(0,0,.4)}}
+export const env={tint:{value:new T.Vector3(1,.2,.08)},time:{value:0},night:{value:0},hot:{value:0},hit:{value:new T.Vector3(0,0,.4)}}
 function material(){
  return new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
  uniforms:{...env,flash:{value:0},ember:{value:0}},side:T.DoubleSide})
@@ -102,8 +103,8 @@ export function geometry(char,split=false){
  }
  return memo.get(key)
 }
-export function makeGlyph(char,x,group){
- const paint=material(),model=new T.Group()
+export function makeGlyph(char,x,group,paint=material()){
+ const model=new T.Group()
  group.add(model);model.position.set(x,.508,0)
  const obj={char,x,model,paint,pieces:[],split:false,hit:-99}
  const make=(split)=>{

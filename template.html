@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Gravity · Type Smash</title>
+<title>Gravity · Четыре сезона</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#191716">
 <style>
@@ -23,9 +23,6 @@ button:focus-visible{outline:2px solid #ff4714;outline-offset:3px}
 #blocks i{background:currentColor;width:calc(var(--u)*1.33);height:calc(var(--u)*1.33)}
 #blocks i.off{background:none;box-shadow:inset 0 0 0 .11vw currentColor;opacity:.5}
 #meter{display:flex;align-items:center;gap:calc(.95 * var(--u));position:absolute;left:var(--pad);top:calc(var(--top) + var(--u) * 7.6)}
-#steps{gap:calc(var(--u)*.275)}
-#steps i{width:calc(.748 * var(--u));height:calc(.748 * var(--u));border:max(.08vw,1px) solid currentColor;opacity:.74}
-#steps i.on{background:#ff4d11;border-color:#bf350c;opacity:1}
 #score{position:absolute;right:max(1.85vw,env(safe-area-inset-right));top:var(--top);display:flex;align-items:baseline;gap:calc(1.75 * var(--u))}
 #combo{font-size:calc(2.12 * var(--u));letter-spacing:-.04em}
 #points{transform-origin:right center}
@@ -67,6 +64,80 @@ svg{width:max(16px,calc(2.15 * var(--u)));height:max(16px,calc(2.15 * var(--u)))
  #queue{--u:2.8vw;top:max(20vh,calc(var(--top) + 19vw))}
  #last{font-size:5.5vw;width:10vw;height:10vw}
 }
+#hud{--text:#142030}
+#gravity,#score,#queue,#actions{filter:drop-shadow(0 1px 5px #fffc)}
+#gravity,#score,#actions{color:#13202d}
+#queue{top:calc(var(--top) + var(--u)*1.1);color:#152435}
+#queue:after{width:calc(var(--u)*17)}
+#meter{top:calc(var(--top) + 5.2 * var(--u));position:absolute;background:rgba(255,255,255,.89);height:calc(var(--u)*2.65);gap:calc(.51 * var(--u));padding:0 calc(.73 * var(--u));border-radius:calc(.65 * var(--u));box-shadow:0 2px 6px #1232;overflow:hidden;text-transform:uppercase;font:bold calc(1.04 * var(--u))/1 Arial,sans-serif;letter-spacing:.045em}
+#meter:hover{background:#fff}
+#emblem,#emblem svg{height:calc(1.53 * var(--u));width:calc(1.53 * var(--u));color:var(--ink)}
+#meter>svg{height:calc(1 * var(--u));width:calc(1 * var(--u));color:#283b4c}
+#progress{font-size:.91em;letter-spacing:.035em;color:#364859}
+#bar{position:absolute;left:0;bottom:0;height:max(2px,.21vw);background:var(--ink);transition:width .18s ease-out}
+#panel{background:#111c2cda;--tile:min(17vw,24vh)}
+#panel .label{color:#ffd9a1;font-size:.81em}
+#panel h1{font-size:min(8vh,10vw);margin:.14em auto}
+#stats{line-height:1.55;font-size:.86em}
+#seasons{display:flex;gap:.62em;margin:1.3em 0 .4em}
+#seasons button{width:var(--tile);height:calc(1.07 * var(--tile));display:flex;flex-direction:column;justify-content:end;align-items:start;gap:.35em;border-radius:.72em;position:relative;overflow:hidden;border:2px solid #fff4;padding:.7em;color:white;background:#101b28;font-weight:800}
+#seasons button>img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;object-position:90% center;transition:transform .28s}
+#seasons button:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#101726f5,#1017267a 32%,transparent 67%)}
+#seasons button:hover img{transform:scale(1.1)}
+#seasons button[aria-pressed=true]{border-color:white;box-shadow:0 0 0 3px var(--tint)}
+#seasons b,#seasons small,#seasons span{position:relative;z-index:1}
+#seasons b{font-size:1.2em}
+#seasons small{font-weight:600;opacity:.92}
+#seasons span{position:absolute;top:.58em;left:.58em;background:#fffffff5;border-radius:50%;display:grid;place-items:center;width:2em;height:2em;color:var(--tint)}
+#seasons span svg{width:1.4em;height:1.4em}
+#panel p{font-size:.79em;margin:.72em 1.5em 1em;color:#e8e8ed}
+#help{margin-top:1em}
+#toast{top:19%;white-space:nowrap;pointer-events:none}
+@media (max-aspect-ratio:6/5){
+ #meter{height:calc(3.62 * var(--u));font-size:calc(1.37 * var(--u));top:calc(var(--top) + 6.1 * var(--u))}
+ #queue{top:calc(var(--top) + 16vw)}
+}
+@media (max-aspect-ratio:3/4){
+ #queue{top:max(20vh,calc(var(--top) + 19vw))}
+ #meter{height:8.7vw;padding:0 2vw;font-size:3.1vw;border-radius:2vw;gap:1.2vw}
+ #emblem,#emblem svg{width:4.7vw;height:4.7vw}
+ #meter>svg{width:3vw;height:3vw}
+ #panel{--tile:min(36vw,19vh);font-size:min(3.7vw,2.4vh)}
+ #seasons{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+ #seasons button{height:calc(.88 * var(--tile))}
+ #actions{top:calc(var(--top) + 10vw)}
+ #toast{top:33%}
+}
+#lab{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#071828ee 11%,#0a1a2afa 36%);
+ padding:4vh max(2vw,env(safe-area-inset-left)) max(2.4vh,env(safe-area-inset-bottom));color:#faffff;
+ font:600 clamp(12px,min(1.35vw,1.96vh),24px)/1.13 Arial,sans-serif}
+#labInner{max-width:58em;margin:auto}
+#labTitle{display:flex;gap:.83em;align-items:center;margin-bottom:.55em}
+#labTitle strong{font:bold 1.42em Arial;letter-spacing:-.03em}
+#readout{color:#ffd584;font-size:1em;font-variant-numeric:tabular-nums}
+#labClose{margin-left:auto;background:#fff2;font-size:1.25em;border-radius:99px;width:1.75em;height:1.75em}
+#labClose:hover{background:#ffffff42}
+.labOpts{display:grid;grid-template-columns:repeat(6,1fr);gap:.46em;margin-top:.8em}
+.labOpts button{background:#213449cc;border:1px solid #ffffff26;color:#f3f5ff;padding:.74em .4em;font-size:.95em;border-radius:.58em}
+.labOpts button:hover{background:#2f516a}
+.labOpts button[aria-pressed=true]{background:#ffd06d;color:#321b0c}
+#demos button[aria-pressed=true]{background:#84e4eb;color:#092b35}
+#labInner label{color:#c1d6e8;font-size:.9em}
+#panel #showEffects{display:flex;align-items:center;gap:.45em}
+#panel #showEffects[hidden]{display:none}
+#showEffects svg{width:1em;height:1em}
+#labTitle #readout{color:#c1eaff}
+@media (max-aspect-ratio:6/5){
+ #lab{font-size:min(3.21vw,1.73vh);padding:4vh 4vw max(2.4vh,env(safe-area-inset-bottom))}
+ #labTitle strong{font-size:1.34em}
+ #demos{grid-template-columns:repeat(3,1fr)}
+ #demos button{padding:.86em .13em}
+ .controls{gap:.52em}
+ .controls button{padding:1em .74em;font-size:.86em}
+}
+@media (min-aspect-ratio:2/1){
+ #lab{font-size:1.98vh}
+}
 </style>
 </head>
 <body>
@@ -75,7 +146,7 @@ svg{width:max(16px,calc(2.15 * var(--u)));height:max(16px,calc(2.15 * var(--u)))
 <div id="hud">
  <button id="gravity" title="Изменить силу тяжести" aria-label="Сила тяжести">
  <span id="level">01</span><span id="strength"><span class="micro">GRAVITY</span><span id="blocks"><i></i><i></i><i></i></span></span></button>
- <div id="meter"><span class="micro">LEVEL</span><div id="steps"></div></div>
+ <button id="meter" aria-label="Выбрать сезон" title="Выбрать сезон (1–4)"><span id="emblem"></span><span id="seasonName">Зима</span><span id="progress"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><i id="bar"></i></button>
  <div id="score"><span id="combo">x0</span><span id="points">00000</span></div>
  <div id="queue"><div id="later">COAT</div><div id="next">LEG</div></div>
  <div id="actions">
@@ -86,11 +157,20 @@ svg{width:max(16px,calc(2.15 * var(--u)));height:max(16px,calc(2.15 * var(--u)))
  <div id="last" hidden></div>
  <div id="toast"></div>
 </div>
+<section id="lab" role="dialog" aria-modal="true" aria-label="Просмотр эффектов" hidden>
+ <div id="labInner">
+  <div id="labTitle"><strong>Эффекты</strong><span id="readout" aria-live="polite"></span><button id="labClose" aria-label="Закрыть" title="Закрыть (Esc)">×</button></div>
+  <div><label id="demoLabel">Показать эффект без изменения счёта</label>
+   <div id="demos" class="labOpts" role="group" aria-labelledby="demoLabel"></div>
+  </div>
+ </div>
+</section>
 <section id="panel" role="dialog" aria-modal="true" aria-label="Пауза" hidden>
- <div class="label">GRAVITY</div><h1>ПАУЗА</h1>
+ <div class="label">GRAVITY</div><h1 id="heading">ПАУЗА</h1>
  <div id="stats"></div>
- <p>Печатай большое слово слева направо.<br>За каждую букву в готовом слове получишь ещё 25 очков.</p>
- <div class="controls"><button id="resume">Продолжить</button><button id="reset">Сначала</button></div>
+ <div id="seasons" role="group" aria-label="Выбор сезона"></div>
+ <p id="tip">Печатай большое слово слева направо. Для смены сезона нажми 1–4.</p>
+ <div class="controls"><button id="resume">Продолжить</button><button id="showEffects" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.8v12.4L14 8z"/></svg>Эффекты</button><button id="reset">Начать заново</button></div>
  <button id="help">Сила тяжести · 3 / 3</button>
 </section>
 <div id="error" hidden>Для игры нужен браузер с поддержкой WebGL 2.</div>
